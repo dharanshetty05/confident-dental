@@ -73,6 +73,7 @@ export function Hero() {
 
   return (
     <section
+      id="home"
       aria-labelledby="hero-heading"
       className={cn(
   "relative isolate flex w-full items-center overflow-hidden",

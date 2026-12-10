@@ -1,9 +1,18 @@
 import { Hero } from "@/components/Hero";
+import { Navigation } from "@/components/Navbar";
+import Treatments from "@/components/Treatments";
+import TrustBar from "@/components/TrustBar";
 
 export default function Home() {
   return (
-    <main className="w-full overflow-x-clip">
-      <Hero />
-    </main>
+    <>
+      {/* <Navigation /> */}
+
+      <main className="w-full overflow-x-clip">
+        <Hero />
+        <TrustBar />
+        <Treatments />
+      </main>
+    </>
   );
 }
