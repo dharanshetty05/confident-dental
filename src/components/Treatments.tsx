@@ -1,7 +1,7 @@
 
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import {
   AnimatePresence,
   motion,
@@ -10,6 +10,9 @@ import {
   useScroll,
 } from "framer-motion";
 import { ArrowUpRight } from "lucide-react";
+
+import { layout } from "@/design/layout";
+import { cn } from "@/lib/utils";
 
 const TREATMENTS = [
   {
@@ -104,29 +107,15 @@ const TREATMENTS = [
 
 const TOTAL_TREATMENTS = TREATMENTS.length;
 
+const EASE = [0.22, 1, 0.36, 1] as const;
+
 export default function Treatments() {
   const sectionRef = useRef<HTMLElement>(null);
   const [activeIndex, setActiveIndex] = useState(0);
 
   const shouldReduceMotion = useReducedMotion();
 
-  // Preload treatment images to minimise transition delays.
-  useEffect(() => {
-    const images = TREATMENTS.map((treatment) => {
-      const image = new Image();
-      image.src = treatment.image;
-      return image;
-    });
-
-    return () => {
-      images.forEach((image) => {
-        image.onload = null;
-        image.onerror = null;
-      });
-    };
-  }, []);
-
-  // Desktop scroll tracking.
+  // Desktop scroll tracking
   const { scrollYProgress } = useScroll({
     target: sectionRef,
     offset: ["start start", "end end"],
@@ -145,14 +134,19 @@ export default function Treatments() {
 
   const activeTreatment = TREATMENTS[activeIndex];
 
-  const cardTransition = {
-    duration: shouldReduceMotion ? 0 : 0.2,
-    ease: [0.22, 1, 0.36, 1] as const,
-  };
-
-  const headingTransition = {
-    duration: shouldReduceMotion ? 0 : 0.75,
-    ease: [0.22, 1, 0.36, 1] as const,
+  const revealVariants = {
+    hidden: {
+      opacity: 0,
+      y: shouldReduceMotion ? 0 : 20,
+    },
+    visible: {
+      opacity: 1,
+      y: 0,
+      transition: {
+        duration: shouldReduceMotion ? 0 : 0.7,
+        ease: EASE,
+      },
+    },
   };
 
   return (
@@ -164,87 +158,157 @@ export default function Treatments() {
       <section
         ref={sectionRef}
         id="treatments"
+        aria-labelledby="treatments-heading"
         className="relative hidden lg:block"
-        style={{ height: "320svh" }}
+        style={{
+          height: `${TOTAL_TREATMENTS * 85}svh`,
+        }}
       >
-        <div className="sticky top-0 flex h-svh items-center overflow-hidden bg-[#F8F8F6]">
-          <div className="mx-auto grid w-full max-w-[1440px] grid-cols-2 items-center gap-16 px-10 py-16 xl:gap-24 xl:px-16">
+        <div className="sticky top-0 flex h-svh items-center overflow-hidden bg-[#F4F8FC]">
 
-            {/* LEFT: HEADING AND DESCRIPTION */}
+          <div
+            className={cn(
+              layout.container,
+              "grid w-full grid-cols-2",
+              "items-center gap-14 xl:gap-20",
+              "py-16"
+            )}
+          >
+
+            {/* LEFT: INTRODUCTION */}
 
             <motion.div
-              className="flex flex-col items-start"
               initial="hidden"
               whileInView="visible"
-              viewport={{ once: true, amount: 0.3 }}
+              viewport={{
+                once: true,
+                amount: 0.3,
+              }}
               variants={{
                 hidden: {},
                 visible: {
                   transition: {
-                    staggerChildren: shouldReduceMotion ? 0 : 0.14,
+                    staggerChildren: shouldReduceMotion ? 0 : 0.12,
                   },
                 },
               }}
+              className="flex flex-col items-start"
             >
+
+              {/* Heading */}
               <motion.h2
-                variants={{
-                  hidden: {
-                    opacity: shouldReduceMotion ? 1 : 0,
-                    y: shouldReduceMotion ? 0 : 24,
-                  },
-                  visible: {
-                    opacity: 1,
-                    y: 0,
-                  },
-                }}
-                transition={headingTransition}
-                className="max-w-[580px] font-serif text-5xl font-normal leading-[1.13] tracking-[-0.035em] text-[#202B25] xl:text-[64px]"
+                id="treatments-heading"
+                variants={revealVariants}
+                className={cn(
+                  "max-w-[560px]",
+                  "font-sans font-bold",
+                  "text-[clamp(2.5rem,4vw,3.6rem)]",
+                  "leading-[1.1]",
+                  "tracking-[-0.045em]",
+                  "text-[#172B46]",
+                  "text-balance"
+                )}
               >
                 The right care for every stage of your smile.
               </motion.h2>
 
+              {/* Description */}
               <motion.p
-                variants={{
-                  hidden: {
-                    opacity: shouldReduceMotion ? 1 : 0,
-                    y: shouldReduceMotion ? 0 : 18,
-                  },
-                  visible: {
-                    opacity: 1,
-                    y: 0,
-                  },
-                }}
-                transition={headingTransition}
-                className="mt-8 max-w-[450px] text-[15px] leading-[1.9] text-[#69736C]"
+                variants={revealVariants}
+                className="mt-6 max-w-[440px] font-sans text-[14px] leading-[1.9] text-[#536276] xl:text-[15px]"
               >
                 Every smile has different needs. Explore our range of dental
                 specialities and find the care that suits your concerns.
               </motion.p>
+
+              {/* Treatment progress */}
+              <motion.div
+                variants={revealVariants}
+                className="mt-12 w-full max-w-[350px]"
+              >
+                <div className="mb-4 flex items-center justify-between">
+                  <span className="font-sans text-[11px] font-semibold uppercase tracking-[0.12em] text-[#536276]">
+                    EXPLORE TREATMENTS
+                  </span>
+
+                  <span
+                    className="font-sans text-[12px] font-semibold tabular-nums text-[#2864C8]"
+                    aria-live="polite"
+                  >
+                    {activeTreatment.number}
+                    <span className="text-[#9AA9BA]">
+                      {" "}/ 08
+                    </span>
+                  </span>
+                </div>
+
+                <div
+                  className="flex gap-1.5"
+                  role="progressbar"
+                  aria-label="Treatment showcase progress"
+                  aria-valuemin={1}
+                  aria-valuemax={TOTAL_TREATMENTS}
+                  aria-valuenow={activeIndex + 1}
+                >
+                  {TREATMENTS.map((treatment, index) => (
+                    <div
+                      key={treatment.number}
+                      className="h-[3px] flex-1 overflow-hidden rounded-full bg-[#DCE5F0]"
+                    >
+                      <motion.div
+                        className="h-full rounded-full bg-[#2864C8]"
+                        initial={false}
+                        animate={{
+                          width: index <= activeIndex ? "100%" : "0%",
+                        }}
+                        transition={{
+                          duration: shouldReduceMotion ? 0 : 0.3,
+                          ease: EASE,
+                        }}
+                      />
+                    </div>
+                  ))}
+                </div>
+              </motion.div>
+
             </motion.div>
 
-            {/* RIGHT: TREATMENT CARD */}
+            {/* RIGHT: ACTIVE TREATMENT */}
 
-            <div className="grid w-full">
-              <AnimatePresence initial={false} mode="sync">
+            <div className="grid min-w-0">
+
+              <AnimatePresence initial={false} mode="wait">
                 <motion.article
                   key={activeTreatment.number}
                   initial={
                     shouldReduceMotion
-                      ? { opacity: 1 }
+                      ? { opacity: 0 }
                       : { opacity: 0, y: 14 }
                   }
-                  animate={{ opacity: 1, y: 0 }}
+                  animate={{
+                    opacity: 1,
+                    y: 0,
+                  }}
                   exit={
                     shouldReduceMotion
                       ? { opacity: 0 }
                       : { opacity: 0, y: -8 }
                   }
-                  transition={cardTransition}
-                  className="col-start-1 row-start-1 overflow-hidden rounded-[20px] border border-[#E9EAE6] bg-white shadow-[0_12px_45px_rgba(30,45,35,0.045)]"
+                  transition={{
+                    duration: shouldReduceMotion ? 0 : 0.3,
+                    ease: EASE,
+                  }}
+                  className={cn(
+                    "col-start-1 row-start-1",
+                    "overflow-hidden rounded-[20px]",
+                    "border border-[#DCE5F0]",
+                    "bg-white",
+                    "shadow-[0_12px_40px_rgba(23,43,70,0.045)]"
+                  )}
                 >
-                  {/* IMAGE */}
 
-                  <div className="relative aspect-[16/10] overflow-hidden bg-[#E9ECE8]">
+                  {/* Image */}
+                  <div className="relative aspect-[16/10] overflow-hidden bg-[#E3EAF2]">
                     <img
                       src={activeTreatment.image}
                       alt={activeTreatment.imageAlt}
@@ -252,145 +316,208 @@ export default function Treatments() {
                       decoding="async"
                       className="h-full w-full object-cover"
                     />
+
+                    {/* Treatment number */}
+                    <div className="absolute left-5 top-5 flex h-10 min-w-10 items-center justify-center rounded-full border border-white/60 bg-white/90 px-3 font-sans text-[11px] font-semibold tracking-wide text-[#2864C8] backdrop-blur-sm">
+                      {activeTreatment.number}
+                    </div>
                   </div>
 
-                  {/* CARD CONTENT */}
+                  {/* Content */}
+                  <div className="p-6 xl:p-8">
 
-                  <div className="p-7 xl:p-9">
-                    <h3 className="font-serif text-3xl font-normal leading-tight tracking-[-0.025em] text-[#202B25] xl:text-[38px]">
+                    <h3 className="font-sans text-[25px] font-bold leading-tight tracking-[-0.035em] text-[#172B46] xl:text-[30px]">
                       {activeTreatment.title}
                     </h3>
 
-                    <p className="mt-4 max-w-[530px] text-[14px] leading-[1.9] text-[#69736C]">
+                    <p className="mt-3 max-w-[530px] font-sans text-[13px] leading-[1.85] text-[#536276] xl:text-[14px]">
                       {activeTreatment.description}
                     </p>
 
                     <a
                       href={activeTreatment.href}
-                      className="group mt-7 inline-flex items-center gap-3 text-[13px] font-semibold text-[#263B30]"
+                      className={cn(
+                        "group mt-6 inline-flex items-center gap-3",
+                        "text-[13px] font-semibold",
+                        "text-[#2864C8]",
+                        "transition-colors duration-300",
+                        "hover:text-[#1D52AD]",
+                        "focus-visible:outline-none",
+                        "focus-visible:ring-2",
+                        "focus-visible:ring-[#2864C8]",
+                        "focus-visible:ring-offset-4"
+                      )}
                     >
                       {activeTreatment.cta}
 
                       <ArrowUpRight
                         size={17}
-                        className="transition-transform duration-300 group-hover:translate-x-1 group-hover:-translate-y-1"
+                        strokeWidth={1.8}
+                        aria-hidden="true"
+                        className="transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
                       />
                     </a>
+
                   </div>
                 </motion.article>
               </AnimatePresence>
+
             </div>
           </div>
         </div>
       </section>
 
-      {/* ==========================================
-          MOBILE: STICKY STACKING CARDS
-      ========================================== */}
+{/* ==========================================
+    MOBILE: STAGGERED STACKING CARDS
+========================================== */}
 
-      <section
-        id="treatments-mobile"
-        className="bg-[#F8F8F6] px-5 pt-12 pb-24 sm:px-8 lg:hidden"
+<section
+  id="treatments-mobile"
+  aria-labelledby="treatments-mobile-heading"
+  className="bg-[#F4F8FC] px-5 pt-12 pb-24 sm:px-8 lg:hidden"
+>
+  {/* STICKY HEADING */}
+
+  <div className="sticky top-0 z-30 -mx-5 bg-[#F4F8FC]/95 px-5 pt-6 pb-5 backdrop-blur-sm sm:-mx-8 sm:px-8">
+    <motion.div
+      initial="hidden"
+      whileInView="visible"
+      viewport={{ once: true }}
+      variants={{
+        hidden: {},
+        visible: {
+          transition: {
+            staggerChildren: shouldReduceMotion ? 0 : 0.12,
+          },
+        },
+      }}
+    >
+
+      {/* Heading */}
+      <motion.h2
+        id="treatments-mobile-heading"
+        variants={revealVariants}
+        className={cn(
+          "max-w-[580px]",
+          "font-sans font-bold",
+          "text-[clamp(2.25rem,7vw,3.25rem)]",
+          "leading-[1.12]",
+          "tracking-[-0.045em]",
+          "text-[#172B46]",
+          "text-balance"
+        )}
       >
-        {/* STICKY HEADING ONLY */}
+        The right care for every stage of your smile.
+      </motion.h2>
+    </motion.div>
+  </div>
 
-        <div className="sticky top-0 z-30 -mx-5 bg-[#F8F8F6]/95 px-5 pt-6 pb-5 backdrop-blur-sm sm:-mx-8 sm:px-8">
-          <motion.h2
-            initial={
-              shouldReduceMotion
-                ? { opacity: 1 }
-                : { opacity: 0, y: 20 }
-            }
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={headingTransition}
-            className="max-w-[580px] font-serif text-4xl font-normal leading-[1.15] tracking-[-0.035em] text-[#202B25] sm:text-5xl"
-          >
-            The right care for every stage of your smile.
-          </motion.h2>
-        </div>
+  {/* DESCRIPTION */}
 
-        {/* DESCRIPTION: NORMAL SCROLL */}
+  <motion.p
+    initial={{
+      opacity: shouldReduceMotion ? 1 : 0,
+      y: shouldReduceMotion ? 0 : 16,
+    }}
+    whileInView={{
+      opacity: 1,
+      y: 0,
+    }}
+    viewport={{ once: true }}
+    transition={{
+      duration: shouldReduceMotion ? 0 : 0.65,
+      ease: EASE,
+    }}
+    className="mt-5 mb-10 max-w-[450px] font-sans text-[14px] leading-[1.85] text-[#536276]"
+  >
+    Every smile has different needs. Explore our range of dental
+    specialities and find the care that suits your concerns.
+  </motion.p>
 
-        <motion.p
-          initial={
-            shouldReduceMotion
-              ? { opacity: 1 }
-              : { opacity: 0, y: 16 }
-          }
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={headingTransition}
-          className="mt-5 mb-10 max-w-[450px] text-sm leading-[1.85] text-[#69736C]"
-        >
-          Every smile has different needs. Explore our range of dental
-          specialities and find the care that suits your concerns.
-        </motion.p>
+  {/* STAGGERED STACKING CARDS */}
 
-        {/* STACKING TREATMENT CARDS */}
+  <div className="relative">
+    {TREATMENTS.map((treatment, index) => {
+      const isLast = index === TOTAL_TREATMENTS - 1;
 
-        <div className="relative">
-          {TREATMENTS.map((treatment, index) => {
-            const isLast = index === TOTAL_TREATMENTS - 1;
-
-            return (
-              <article
-                key={treatment.number}
-                className={[
-                  "mb-[38svh] overflow-hidden rounded-2xl border border-[#E9EAE6] bg-white shadow-[0_12px_35px_rgba(30,45,35,0.07)]",
-                  isLast
-                    ? "relative z-20 mt-[55svh] mb-0"
-                    : "sticky",
-                ].join(" ")}
-                style={
-                  isLast
-                    ? undefined
-                    : {
-                        top: `calc(clamp(170px, 23svh, 210px) + ${index * 9}px)`,
-                        zIndex: index + 1,
-                      }
+      return (
+        <article
+          key={treatment.number}
+          className={cn(
+            "overflow-hidden rounded-[18px]",
+            "border border-[#DCE5F0]",
+            "bg-white",
+            "shadow-[0_12px_35px_rgba(23,43,70,0.07)]",
+            isLast
+              ? "relative z-20 mt-[55svh]"
+              : "sticky mb-[38svh]"
+          )}
+          style={
+            isLast
+              ? undefined
+              : {
+                  top: `calc(clamp(170px, 23svh, 210px) + ${index * 9}px)`,
+                  zIndex: index + 1,
                 }
-              >
-                {/* IMAGE */}
+          }
+        >
+          {/* IMAGE */}
 
-                <div className="relative aspect-[16/10] overflow-hidden bg-[#E9ECE8]">
-                  <img
-                    src={treatment.image}
-                    alt={treatment.imageAlt}
-                    loading="lazy"
-                    decoding="async"
-                    className="h-full w-full object-cover"
-                  />
-                </div>
+          <div className="relative aspect-[16/10] overflow-hidden bg-[#E3EAF2]">
+            <img
+              src={treatment.image}
+              alt={treatment.imageAlt}
+              loading="lazy"
+              decoding="async"
+              className="h-full w-full object-cover"
+            />
 
-                {/* CONTENT */}
+            <span className="absolute left-4 top-4 flex h-9 min-w-9 items-center justify-center rounded-full border border-white/60 bg-white/90 px-2.5 font-sans text-[10px] font-semibold text-[#2864C8] backdrop-blur-sm">
+              {treatment.number}
+            </span>
+          </div>
 
-                <div className="p-5 sm:p-6">
-                  <h3 className="font-serif text-2xl font-normal leading-tight tracking-[-0.02em] text-[#202B25]">
-                    {treatment.title}
-                  </h3>
+          {/* CONTENT */}
 
-                  <p className="mt-3 text-sm leading-[1.85] text-[#69736C]">
-                    {treatment.description}
-                  </p>
+          <div className="p-5 sm:p-6">
+            <h3 className="font-sans text-[19px] font-bold leading-snug tracking-[-0.03em] text-[#172B46]">
+              {treatment.title}
+            </h3>
 
-                  <a
-                    href={treatment.href}
-                    className="group mt-5 inline-flex items-center gap-3 text-[13px] font-semibold text-[#263B30]"
-                  >
-                    {treatment.cta}
+            <p className="mt-3 font-sans text-[13px] leading-[1.8] text-[#536276]">
+              {treatment.description}
+            </p>
 
-                    <ArrowUpRight
-                      size={16}
-                      className="transition-transform duration-300 group-hover:translate-x-1 group-hover:-translate-y-1"
-                    />
-                  </a>
-                </div>
-              </article>
-            );
-          })}
-        </div>
-      </section>
+            <a
+              href={treatment.href}
+              className={cn(
+                "group mt-5 inline-flex items-center gap-2",
+                "text-[12px] font-semibold",
+                "text-[#2864C8]",
+                "transition-colors duration-300",
+                "hover:text-[#1D52AD]",
+                "focus-visible:outline-none",
+                "focus-visible:ring-2",
+                "focus-visible:ring-[#2864C8]",
+                "focus-visible:ring-offset-4"
+              )}
+            >
+              {treatment.cta}
+
+              <ArrowUpRight
+                size={15}
+                strokeWidth={1.8}
+                aria-hidden="true"
+                className="transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+              />
+            </a>
+          </div>
+        </article>
+      );
+    })}
+  </div>
+</section>
+
     </>
   );
 }

@@ -10,7 +10,7 @@ export const typography = {
     "font-serif text-4xl md:text-5xl xl:text-6xl font-medium tracking-tight leading-tight text-text-primary",
 
   h2:
-    "font-serif text-3xl md:text-4xl xl:text-5xl font-medium tracking-tight leading-tight text-text-primary",
+    "font-serif text-3xl md:text-4xl xl:text-5xl font-semibold tracking-tight leading-tight text-text-primary",
 
   h3:
     "font-serif text-2xl md:text-3xl font-medium leading-snug text-text-primary",
