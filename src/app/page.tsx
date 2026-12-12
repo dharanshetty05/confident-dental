@@ -1,3 +1,5 @@
+import FAQs from "@/components/FAQs";
+import FinalCTA from "@/components/FinalCTA";
 import { Hero } from "@/components/Hero";
 import Locations from "@/components/Locations";
 import { Navigation } from "@/components/Navbar";
@@ -18,6 +20,8 @@ export default function Home() {
         <WhyUs />
         <Testimonials />
         <Locations />
+        <FAQs />
+        <FinalCTA />
       </main>
     </>
   );
